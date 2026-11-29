@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Literal
 
+import asyncio
 import httpx
 import time
 
@@ -25,6 +26,31 @@ def health():
         "status": "healthy",
         "service": "inference-router"
     }  
+
+async def model_health(client, server):
+    try:
+        response = await client.get(f"{server['url'].rstrip('/')}/health")
+        response.raise_for_status()
+        if response.json().get("status") == "healthy":
+            return "healthy"
+    except (httpx.HTTPError, ValueError, AttributeError):
+        pass
+    return "unavailable"
+
+
+@app.get("/health/services")
+async def service_health():
+    async with httpx.AsyncClient(timeout=1.5) as client:
+        statuses = await asyncio.gather(
+            *(model_health(client, server) for server in MODEL_SERVERS)
+        )
+    return {
+        **health(),
+        "models": {
+            server["name"]: status
+            for server, status in zip(MODEL_SERVERS, statuses)
+        },
+    }
 
 @app.post("/inference")
 async def inference(request: InferenceRequest):
