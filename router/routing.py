@@ -31,6 +31,29 @@ class RoundRobinRouter:
 
         return server
 
+class LeastConnectionsRouter:
+
+    def __init__(self, servers):
+        self.servers = servers
+
+        self.active_requests = {
+            server["name"]: 0
+            for server in servers
+        }
+    
+    def select_server(self):
+        server = min(
+            self.servers,
+            key=lambda s: self.active_requests[s["name"]]
+        )
+
+        self.active_requests[server["name"]] += 1
+
+        return server
+
+    def release_server(self, server):
+        self.active_requests[server["name"]] -= 1
+
 if __name__ == "__main__":
     router = RoundRobinRouter(MODEL_SERVERS)
 

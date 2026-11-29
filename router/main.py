@@ -29,7 +29,7 @@ async def inference(request: InferenceRequest):
 
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
-            Response = await client.post(
+            response = await client.post(
                 f"{server['url']}/inference",
                 json={
                     "workload_type": request.workload_type
