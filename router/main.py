@@ -5,14 +5,19 @@ from typing import Literal
 import httpx
 import time
 
-from routing import RoundRobinRouter, MODEL_SERVERS
+from routing import RoundRobinRouter,LeastConnectionsRouter, MODEL_SERVERS
 
 app = FastAPI(title="ModelRoute Inference Router")
 
-router = RoundRobinRouter(MODEL_SERVERS)
+rr_router = RoundRobinRouter(MODEL_SERVERS)
+lc_router = LeastConnectionsRouter(MODEL_SERVERS)
+
 
 class InferenceRequest(BaseModel):
     workload_type: Literal["small", "medium", "large"]
+    routing_strategy: Literal[
+        "round-robin", "least-connections"
+    ] = "round-robin"
 
 @app.get("/health")
 def health():
@@ -23,6 +28,12 @@ def health():
 
 @app.post("/inference")
 async def inference(request: InferenceRequest):
+
+    if request.routing_strategy == "round-robin":
+        router = rr_router
+    elif request.routing_strategy == "least-connections":
+        router = lc_router
+    
     server = router.select_server()
 
     start_time = time.perf_counter()
@@ -39,7 +50,7 @@ async def inference(request: InferenceRequest):
             
         total_latency = (time.perf_counter() - start_time)* 1000
         return {
-            "routing_strategy": "round-robin",
+            "routing_strategy": request.routing_strategy,
             "selected_server": server["name"],
             "total_latency_ms": round(total_latency, 2),
             "result": response.json()
@@ -49,5 +60,9 @@ async def inference(request: InferenceRequest):
             status_code=502,
             detail=f"Model server request failed: {str(e)}"
         )
+    finally:
+        if request.routing_strategy == "least-connections":
+            lc_router.release_server(server)   
+            
 
 
