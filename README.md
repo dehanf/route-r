@@ -126,5 +126,5 @@ Scope and limitations
 - Infrastructure metrics and scaling are intended to be real, not simulated dashboard values.
 - Build workflows, Streamlit WebSocket routing, autoscaling and observability configuration will be verified against the local OpenChoreo installation.
 Getting started
-The project is currently in its initial implementation phase. Local setup and OpenChoreo deployment instructions will be added as each component becomes functional.
+See the [local dashboard setup](frontend/README.md) for startup commands and workload scenarios.
 ModelRoute follows an 80/20 learning approach: keep the application simple and focus on understanding, operating and extending OpenChoreo.
