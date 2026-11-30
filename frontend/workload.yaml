@@ -1,0 +1,18 @@
+apiVersion: openchoreo.dev/v1alpha1
+metadata:
+  name: frontend
+
+endpoints:
+  - name: web
+    port: 8501
+    type: HTTP
+    visibility:
+      - external
+
+dependencies:
+  endpoints:
+    - component: router
+      name: router-api
+      visibility: project
+      envBindings:
+        address: ROUTER_URL
