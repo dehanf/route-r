@@ -1,0 +1,24 @@
+apiVersion: openchoreo.dev/v1alpha1
+metadata:
+  name: router
+
+endpoints:
+  - name: router-api
+    port: 8002
+    type: HTTP
+    visibility:
+      - project
+
+dependencies:
+  endpoints:
+    - component: model-a
+      name: inference-api
+      visibility: project
+      envBindings:
+        address: MODEL_A_URL
+
+    - component: model-b
+      name: inference-api
+      visibility: project
+      envBindings:
+        address: MODEL_B_URL
