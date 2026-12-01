@@ -75,7 +75,8 @@ Observability Plane	Logs, metrics, traces and troubleshooting
 ModelRoute generates demand and displays application-level performance. OpenChoreo manages the infrastructure, while Kubernetes performs the actual autoscaling and self-healing. The OpenChoreo dashboard is used for infrastructure management and available monitoring views rather than duplicating them in the custom frontend.
 Technology stack
 Python, FastAPI, Uvicorn, Streamlit, Plotly, HTTPX, asyncio, Docker, Kubernetes, OpenChoreo and GitHub.
-Repository structure (planned)
+Repository structure
+
 modelroute/
 ├── frontend/
 │   ├── app.py
@@ -94,30 +95,6 @@ modelroute/
 │   └── Dockerfile
 ├── openchoreo/
 └── README.md
-Development roadmap
-- [ ] Implement and test the synthetic inference simulator.
-- [ ] Expose the simulator through a FastAPI model server.
-- [ ] Implement the inference router and bounded workload generator.
-- [ ] Build the Streamlit dashboard.
-- [ ] Containerize and test services locally.
-- [ ] Create the project and Components through the OpenChoreo UI.
-- [ ] Build and deploy from GitHub using the Workflow Plane.
-- [ ] Configure component dependencies and endpoint visibility.
-- [ ] Configure health probes and horizontal autoscaling Traits.
-- [ ] Explore observability, failure recovery and troubleshooting.
-- [ ] Promote releases across development and staging environments.
-- [ ] Create a custom ComponentType and Trait.
-- [ ] Implement and test a small improvement to OpenChoreo itself.
-Demonstration scenarios
-Scenario	Expected observation
-Increase request rate	Higher CPU utilization and eventual scale-up when HPA thresholds are met
-Switch from small to large requests	Greater computational demand per request
-Stop workload generation	Lower CPU utilization and eventual scale-down
-Delete a model server Pod	Kubernetes creates a replacement Pod
-Simulate a provider failure	Router redirects requests to an available provider once fallback is implemented
-Trigger a build after a source update	OpenChoreo builds a new container image and delivers the configured release
-Promote an existing release	Application runs in another environment with environment-specific configuration
-
 
 Scope and limitations
 - No real LLM inference, GPUs or model training.
